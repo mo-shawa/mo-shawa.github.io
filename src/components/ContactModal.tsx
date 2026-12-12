@@ -1,221 +1,101 @@
-import { AnimatePresence, motion } from "framer-motion"
-import { useState } from "react"
+import { motion } from 'framer-motion'
+import { useState } from 'react'
 
-import { ease, socialsContainerVariants } from "@/utils/framer"
+import { ease } from '@/utils/framer'
+import Dialog from './Dialog'
+import { ProfileLinks } from './SocialButton'
 
-import GithubSVG from "../../public/github.svg"
-import LinkedInSVG from "../../public/linkedin.svg"
-import SocialButton from "./SocialButton"
+const email = 'mahmoud@shawa.dev'
 
-type Props = {
-  setContactModalOpen: (open: boolean) => void
-}
+export default function ContactModal({ onDismiss }: { onDismiss: () => void }) {
+  const [copy, setCopy] = useState<'idle' | 'pending' | 'copied' | 'failed'>(
+    'idle'
+  )
 
-export default function ContactModal({ setContactModalOpen }: Props) {
-  const [emailCopied, setEmailCopied] = useState(false)
-
-  const copyEmail = () => {
-    navigator.clipboard.writeText("mahmoud@shawa.dev")
-    setEmailCopied(true)
-    setTimeout(() => setEmailCopied(false), 2000)
+  async function copyEmail() {
+    setCopy('pending')
+    try {
+      await navigator.clipboard.writeText(email)
+      setCopy('copied')
+    } catch {
+      setCopy('failed')
+    }
   }
 
   return (
-    <motion.div
-      layoutScroll
-      onClick={() => setContactModalOpen(false)}
-      className="fixed inset-0 z-50 overflow-y-auto px-4"
-    >
+    <Dialog titleId="contact-title" onDismiss={onDismiss}>
       <motion.div
-        key="contact-modal-bg"
-        initial={{ opacity: 0 }}
-        animate={{
-          opacity: 1,
-          transition: {
-            ease,
-          },
-        }}
-        transition={{
-          duration: 0.5,
-          ease,
-        }}
-        exit={{ opacity: 0 }}
-        onClick={() => setContactModalOpen(false)}
-        className="fixed inset-0 bg-black/50 filter backdrop-blur-md"
-      />
-      {/* Centers short content, lets tall content scroll from the top. */}
-      <div className="flex min-h-full items-center justify-center py-8">
-        <motion.div
-          layoutId="contact"
-          onClick={(e) => e.stopPropagation()}
-          style={{
-            borderRadius: 40,
-            zIndex: 100,
-          }}
-          transition={{
-            layout: {
-              duration: 0.5,
-              ease,
-            },
-          }}
-          className="relative z-30 flex max-w-3xl flex-col gap-4 bg-black p-8 sm:gap-8 sm:p-12 lg:bg-scroll"
+        layoutId="contact"
+        style={{ borderRadius: 40 }}
+        transition={{ layout: { duration: 0.5, ease } }}
+        className="relative flex min-w-0 max-w-3xl flex-col gap-5 bg-black p-7 text-white sm:gap-8 sm:p-12"
+      >
+        <motion.h2
+          id="contact-title"
+          layout="position"
+          layoutId="contact-me-heading"
+          className="pr-20 text-xl font-medium"
         >
-          <motion.h1
-            layout="position"
-            layoutId="contact-me-heading"
-            className="text-white"
+          Contact me
+        </motion.h2>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { delay: 0.25 } }}
+          exit={{ opacity: 0, transition: { duration: 0.15 } }}
+          className="flex flex-col gap-4 sm:gap-6"
+        >
+          <button
+            onClick={onDismiss}
+            className="absolute right-6 top-6 rounded-full border border-white/50 px-4 py-2 text-sm hover:bg-white/20 sm:right-12 sm:top-10"
           >
-            Contact me
-          </motion.h1>
-
-          {/* Fades out quickly on close so only the black box morphs back into
-              the button, instead of full-size text floating over the hero. */}
-          <motion.div
-            exit={{ opacity: 0, transition: { duration: 0.15 } }}
-            className="flex flex-col gap-4 sm:gap-8"
-          >
-            <motion.p
-              className="text-lg font-light text-white"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 1 } }}
-            >
-              I&apos;m currently open to new opportunities, so feel free to reach
-              out to me if you have any questions or just want to say hi 😁
-            </motion.p>
-
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 2 } }}
-              className="select-none font-mono text-xs text-white/50"
-            >
-              In case you prefer to copy/paste my email{" "}
-              <motion.span
+            Close
+          </button>
+          <p className="text-base font-normal sm:text-lg">
+            I&apos;m currently open to new opportunities, so feel free to reach
+            out to me if you have any questions or just want to say hi 😁
+          </p>
+          <div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <a
+                href={`mailto:${email}`}
+                className="select-text break-all underline underline-offset-4"
+              >
+                {email}
+              </a>
+              <button
                 onClick={copyEmail}
-                className="cursor-pointer select-text font-bold text-white"
+                disabled={copy === 'pending'}
+                className="rounded-full border border-white/50 px-4 py-2 text-sm hover:bg-white/20"
               >
-                👉 mahmoud@shawa.dev
-              </motion.span>
-              <AnimatePresence>
-                {emailCopied && (
-                  <motion.span
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.5 }}
-                    exit={{ opacity: 0 }}
-                    className="text-white/50"
-                  >
-                    {" - "}
-                    copied!
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </motion.span>
-
-            {/* Stacked on phones; wraps into a row from sm up. */}
-            <div className="flex flex-col items-center gap-6 sm:flex-row sm:flex-wrap sm:justify-evenly sm:gap-4 sm:gap-y-10">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { delay: 1 } }}
-                className="flex items-center"
-              >
-                <a
-                  className="flex items-center justify-center gap-2 rounded-3xl px-5 py-3 text-white transition-colors hover:bg-white/20"
-                  download="Mahmoud_Shawa-Resume"
-                  href="/resume.pdf"
-                >
-                  Resume
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={1.5}
-                    stroke="currentColor"
-                    className="h-6 w-6"
-                  >
-                    <motion.path
-                      initial={{ stroke: "black", pathLength: 0 }}
-                      animate={{ stroke: "white", pathLength: 1 }}
-                      transition={{
-                        duration: 1,
-                        ease,
-                        delay: 1.5,
-                      }}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M9 13.5l3 3m0 0l3-3m-3 3v-6m1.06-4.19l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"
-                    />
-                  </svg>
-                </a>
-              </motion.div>
-              <motion.div
-                variants={socialsContainerVariants}
-                initial="hidden"
-                animate="visible"
-                className="pointer-events-auto flex items-center gap-4"
-              >
-                <SocialButton
-                  bgColor="white"
-                  hoverColor="github"
-                  href="https://github.com/mo-shawa"
-                >
-                  <GithubSVG className="h-5 w-5" />
-                </SocialButton>
-                <SocialButton
-                  bgColor="white"
-                  hoverColor="linkedin"
-                  href="https://linkedin.com/in/mo-shawa"
-                >
-                  <LinkedInSVG />
-                </SocialButton>
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="flex items-center"
-              >
-                <motion.a
-                  href="mailto:mahmoud@shawa.dev"
-                  className="flex items-center justify-center gap-2 rounded-3xl px-5 py-3 text-white transition-colors hover:bg-white/20"
-                >
-                  Email me
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={1.5}
-                    stroke="currentColor"
-                    className="h-6 w-6"
-                  >
-                    <motion.path
-                      initial={{ stroke: "black", pathLength: 0 }}
-                      animate={{ stroke: "white", pathLength: 1 }}
-                      transition={{
-                        duration: 1,
-                        ease,
-                        delay: 2,
-                      }}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"
-                    />
-                  </svg>
-                </motion.a>
-              </motion.div>
-
-              <motion.button
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                onClick={() => setContactModalOpen(false)}
-                className="rounded-full bg-white px-12 py-3 font-medium text-black transition-colors hover:bg-neutral-200"
-              >
-                Close
-              </motion.button>
+                Copy email
+              </button>
             </div>
-          </motion.div>
+            <p
+              role="status"
+              className="mt-2 min-h-[1.25rem] text-sm text-white/80"
+            >
+              {copy === 'copied' && 'Copied!'}
+              {copy === 'failed' && 'Please copy manually.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-between">
+            <a
+              download="Mahmoud_Shawa-Resume"
+              href="/resume.pdf"
+              className="rounded-full px-2 py-3 hover:bg-white/20"
+            >
+              Resume ↓
+            </a>
+            <ProfileLinks />
+            <a
+              href={`mailto:${email}`}
+              className="rounded-full px-2 py-3 hover:bg-white/20"
+            >
+              Email me ↗
+            </a>
+          </div>
         </motion.div>
-      </div>
-    </motion.div>
+      </motion.div>
+    </Dialog>
   )
 }
