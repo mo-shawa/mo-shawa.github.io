@@ -32,8 +32,8 @@ export function genGradient(options: GradientOptions): Gradient {
 }
 
 export function handleCullerCardMouseMove(
-  evt: React.MouseEvent<HTMLDivElement, MouseEvent>,
-  cullerRef: React.RefObject<HTMLDivElement>,
+  evt: React.MouseEvent<HTMLSpanElement, MouseEvent>,
+  cullerRef: React.RefObject<HTMLSpanElement>,
   cursor: React.MutableRefObject<Coordinates>,
   setCursor: (newCursor: Coordinates) => void
 ) {

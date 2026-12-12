@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-import { IntroContext, IntroContextType } from '@/contexts/introContext'
+import { useIntroContext } from '@/contexts/introContext'
 import {
   contactModalButtonVariants,
   ease,
@@ -9,34 +9,23 @@ import {
   socialsContainerVariants,
 } from '@/utils/framer'
 
-import GithubSVG from '../../public/github.svg'
-import LinkedInSVG from '../../public/linkedin.svg'
 import Poppers from './Poppers'
-import SocialButton from './SocialButton'
+import { ProfileLinks } from './SocialButton'
 import TextMask from './TextMask'
 
 const titleClasses =
   'pointer-events-none w-full text-2xl sm:text-3xl font-semibold leading-snug tracking-tight md:text-4xl lg:whitespace-nowrap'
 
-type Props = {
-  contactModalOpen: boolean
-  setContactModalOpen: React.Dispatch<React.SetStateAction<boolean>>
-}
-
-export default function HeroCard({
-  contactModalOpen,
-  setContactModalOpen,
-}: Props) {
-  const { shouldShowIntro, introComplete } = useContext(
-    IntroContext
-  ) as IntroContextType
+export default function HeroCard({ onContact }: { onContact?: () => void }) {
+  const { stage, reduced } = useIntroContext()
+  const shouldShowIntro = stage === 'intro'
   const cardRef = useRef<HTMLDivElement>(null)
 
   // The 400 hover cells are only an idle hover effect. Mounting them during
   // the intro morph adds ~800 DOM operations to the swap commit and puts them
   // inside the layer that is being rescaled every frame, so mount them once
   // the intro choreography has settled.
-  const [showPoppers, setShowPoppers] = useState(introComplete)
+  const [showPoppers, setShowPoppers] = useState(stage === 'ready')
   useEffect(() => {
     if (shouldShowIntro || showPoppers) return
     // After the projects grid has mounted and finished its entrance.
@@ -69,7 +58,7 @@ export default function HeroCard({
         ease,
       }}
     >
-      {!shouldShowIntro && showPoppers && <Poppers />}
+      {!reduced && !shouldShowIntro && showPoppers && <Poppers />}
       {shouldShowIntro ? (
         <motion.div className={titleClasses}>
           <TextMask layoutId="hero-card-title-1">
@@ -91,7 +80,7 @@ export default function HeroCard({
       )}
       {!shouldShowIntro && (
         <motion.p
-          initial={{ opacity: 0 }}
+          initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1, transition: { delay: 1, duration: 2, ease } }}
           transition={{ delay: 1, duration: 1, ease }}
           className="pointer-events-none z-10 max-w-xl flex-1 text-lg font-normal leading-relaxed tracking-wide"
@@ -102,7 +91,7 @@ export default function HeroCard({
           I&apos;m a Fullstack Engineer at{' '}
           <a
             href="https://nexxt.in"
-            className="pointer-events-auto text-blue-500 hover:underline dark:text-blue-400"
+            className="pointer-events-auto text-blue-700 hover:underline dark:text-blue-400"
             target="_blank"
           >
             Nexxt Intelligence
@@ -110,7 +99,7 @@ export default function HeroCard({
           . I was previously Lead Developer at{' '}
           <a
             href="https://goodable.co"
-            className="pointer-events-auto text-blue-500 hover:underline dark:text-blue-400"
+            className="pointer-events-auto text-blue-700 hover:underline dark:text-blue-400"
             target="_blank"
           >
             Goodable
@@ -118,7 +107,7 @@ export default function HeroCard({
           , and 2x Founding Engineer, most recently at{' '}
           <a
             href="https://callmi.co"
-            className="pointer-events-auto text-blue-500 hover:underline dark:text-blue-400"
+            className="pointer-events-auto text-blue-700 hover:underline dark:text-blue-400"
             target="_blank"
           >
             Callmi
@@ -126,7 +115,7 @@ export default function HeroCard({
           (acquired by{' '}
           <a
             href="https://www.linkedin.com/feed/update/urn:li:activity:7197098591293759488/"
-            className="pointer-events-auto text-blue-500 hover:underline dark:text-blue-400"
+            className="pointer-events-auto text-blue-700 hover:underline dark:text-blue-400"
             target="_blank"
           >
             Brinc
@@ -135,7 +124,7 @@ export default function HeroCard({
           <br /> Before that, I was an{' '}
           <a
             target="_blank"
-            className="pointer-events-auto text-blue-500 hover:underline dark:text-blue-400"
+            className="pointer-events-auto text-blue-700 hover:underline dark:text-blue-400"
             href="https://generalassemb.ly/instructors/mahmoud-el-shawa/28943"
           >
             Instructional Associate
@@ -145,60 +134,37 @@ export default function HeroCard({
       )}
       {!shouldShowIntro && (
         <motion.div
-          initial="hidden"
+          initial={reduced ? false : 'hidden'}
           animate="visible"
           variants={heroCardVariants}
           className="pointer-events-none relative flex flex-col items-center gap-4 self-center justify-self-end md:flex-row md:self-start"
         >
-          {contactModalOpen ? (
-            // While the button is morphed into the contact modal, hold its
-            // space so the hero (and everything below it) doesn't jump.
-            <div aria-hidden className="invisible px-12 py-3 font-medium">
-              Contact me
-            </div>
-          ) : (
-            <motion.div
-              layoutId="contact"
-              onClick={() => setContactModalOpen(true)}
-              whileHover="hover"
-              whileTap="tap"
-              variants={contactModalButtonVariants}
-              transition={{
-                duration: 0.6,
-                ease,
-              }}
-              style={{
-                borderRadius: 40,
-              }}
-              className="pointer-events-auto relative z-20 cursor-pointer bg-black px-12 py-3 font-medium text-white"
+          <motion.button
+            aria-haspopup="dialog"
+            layoutId="contact"
+            onClick={onContact}
+            whileHover="hover"
+            whileTap="tap"
+            variants={contactModalButtonVariants}
+            transition={{ duration: 0.6, ease }}
+            style={{ borderRadius: 40 }}
+            className="pointer-events-auto relative z-20 bg-black px-12 py-3 font-medium text-white"
+          >
+            <motion.span
+              className="block"
+              layout="position"
+              layoutId="contact-me-heading"
             >
-              <motion.h1 layout="position" layoutId="contact-me-heading">
-                Contact me
-              </motion.h1>
-            </motion.div>
-          )}
-          {/* Stays mounted while the contact modal is open (it used to
-              unmount and fade back in 1.5s after closing). */}
+              Contact me
+            </motion.span>
+          </motion.button>
           <motion.div
             variants={socialsContainerVariants}
-            initial="hidden"
+            initial={reduced ? false : 'hidden'}
             animate="visible"
-            className="pointer-events-auto flex items-center gap-4"
+            className="pointer-events-auto"
           >
-            <SocialButton
-              bgColor="white"
-              hoverColor="github"
-              href="https://github.com/mo-shawa"
-            >
-              <GithubSVG className="h-5 w-5" />
-            </SocialButton>
-            <SocialButton
-              bgColor="white"
-              hoverColor="linkedin"
-              href="https://linkedin.com/in/mo-shawa"
-            >
-              <LinkedInSVG />
-            </SocialButton>
+            <ProfileLinks />
           </motion.div>
         </motion.div>
       )}

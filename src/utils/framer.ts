@@ -68,34 +68,6 @@ export const contactModalButtonVariants: AnimationProps["variants"] = {
   },
 }
 
-export const heroCardButtonVariants: AnimationProps["variants"] = {
-  hidden: {
-    opacity: 0,
-    x: 20,
-  },
-  visible: {
-    opacity: 1,
-    x: 0,
-    transition: {
-      duration: 0.5,
-      ease,
-    },
-  },
-  hover: {
-    scale: 1.05,
-    transition: {
-      duration: 0.5,
-      ease,
-    },
-  },
-  tap: {
-    scale: 0.95,
-    transition: {
-      ease,
-    },
-  },
-}
-
 export const projectContainerVariants: AnimationProps["variants"] = {
   hidden: {},
   visible: {
@@ -199,8 +171,6 @@ export const textMaskChildVariants: AnimationProps["variants"] = {
     },
   },
 }
-
-export const buttonVariants: AnimationProps["variants"] = {}
 
 export const techPillContainerVariants: AnimationProps["variants"] = {
   hidden: {},
